@@ -12,10 +12,39 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const title = "SiteAudit AI — AI-Powered Website SEO Auditor";
+const description =
+  "Audit any website's SEO, technical health, and performance with real crawl data, Google PageSpeed Insights, and Gemini AI recommendations.";
+
 export const metadata = {
-  title: "SiteAudit AI — AI-Powered Website SEO Auditor",
-  description:
-    "Audit any website's SEO, technical health, and performance with real crawl data, Google PageSpeed Insights, and Gemini AI recommendations.",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: title,
+    template: "%s — SiteAudit AI",
+  },
+  description,
+  keywords: [
+    "SEO audit tool",
+    "website SEO checker",
+    "technical SEO audit",
+    "Core Web Vitals checker",
+    "AI SEO recommendations",
+    "free SEO audit",
+  ],
+  robots: { index: true, follow: true },
+  openGraph: {
+    type: "website",
+    url: siteUrl,
+    siteName: "SiteAudit AI",
+    title,
+    description,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+  },
 };
 
 export default function RootLayout({ children }) {

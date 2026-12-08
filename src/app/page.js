@@ -57,9 +57,32 @@ const STEPS = [
   { title: "Gemini prioritizes fixes", description: "Get a plain-English action plan ranked by impact." },
 ];
 
+export const metadata = {
+  alternates: { canonical: "/" },
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "SiteAudit AI",
+  applicationCategory: "SEO Tool",
+  operatingSystem: "Web",
+  description:
+    "AI-powered website SEO auditor providing real technical SEO crawls, Google PageSpeed Insights Core Web Vitals, and prioritized Gemini AI recommendations.",
+  offers: [
+    { "@type": "Offer", name: "Free", price: "0", priceCurrency: "PHP" },
+    { "@type": "Offer", name: "Pro", price: "499", priceCurrency: "PHP" },
+    { "@type": "Offer", name: "Business", price: "1499", priceCurrency: "PHP" },
+  ],
+};
+
 export default function LandingPage() {
   return (
     <div className="flex min-h-screen flex-col">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <MarketingHeader />
 
       <main className="flex-1">

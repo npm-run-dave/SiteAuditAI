@@ -6,7 +6,17 @@ import { Card } from "@/components/ui/Card";
 import { PLANS } from "@/lib/stripe/plans";
 import { cn } from "@/lib/utils/cn";
 
-export const metadata = { title: "Pricing — SiteAudit AI" };
+export const metadata = {
+  title: "Pricing",
+  description:
+    "Simple, usage-based pricing for SiteAudit AI. Start free with 3 audits a month, or upgrade to Pro or Business for AI recommendations, PDF exports, and historical tracking.",
+  alternates: { canonical: "/pricing" },
+  openGraph: {
+    title: "Pricing — SiteAudit AI",
+    description: "Simple, usage-based pricing for SiteAudit AI's SEO audits.",
+    url: "/pricing",
+  },
+};
 
 export default function PricingPage() {
   const plans = [PLANS.free, PLANS.pro, PLANS.business];
