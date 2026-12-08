@@ -21,10 +21,10 @@ export async function checkSitemap(baseUrl, sitemapHints = []) {
   for (const candidate of candidates) {
     const result = await safeFetchText(candidate, { timeoutMs: 8000 });
     if (result && result.statusCode < 400) {
-      const urlCount = (result.html.match(/<loc>/gi) || []).length;
-      return { exists: true, url: candidate, urlCount };
+      const urls = [...result.html.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)].map((m) => m[1]);
+      return { exists: true, url: candidate, urlCount: urls.length, urls };
     }
   }
 
-  return { exists: false, url: candidates[0], urlCount: 0 };
+  return { exists: false, url: candidates[0], urlCount: 0, urls: [] };
 }

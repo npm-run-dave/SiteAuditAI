@@ -10,7 +10,7 @@ function check(id, title, category, status, description) {
  * real parsed page data. Nothing here is guessed — every check reads a
  * concrete field produced by lib/seo/parser.js or the site-file probes.
  */
-export function buildSeoChecks({ seo, robotsTxt, sitemap, brokenLinks, isHttps }) {
+export function buildSeoChecks({ seo, robotsTxt, sitemap, brokenLinks, siteWide, isHttps }) {
   const checks = [];
 
   // --- Title tag -----------------------------------------------------------
@@ -162,6 +162,81 @@ export function buildSeoChecks({ seo, robotsTxt, sitemap, brokenLinks, isHttps }
     );
   } else if (brokenLinks) {
     checks.push(check("broken-links-ok", "Broken internal links", "Technical", "passed", `Checked ${brokenLinks.checked} internal links — none broken.`));
+  }
+
+  // --- Site-wide duplicate content & redirect chains --------------------------------------
+  if (siteWide) {
+    if (siteWide.duplicateTitles.length > 0) {
+      checks.push(
+        check(
+          "duplicate-titles",
+          "Duplicate title tags",
+          "Technical",
+          "critical",
+          `${siteWide.duplicateTitles.length} title tag(s) are duplicated across ${siteWide.pagesCrawled} crawled pages.`
+        )
+      );
+    } else {
+      checks.push(
+        check(
+          "duplicate-titles-ok",
+          "Duplicate title tags",
+          "Technical",
+          "passed",
+          `No duplicate title tags found across ${siteWide.pagesCrawled} crawled pages.`
+        )
+      );
+    }
+
+    if (siteWide.duplicateMetaDescriptions.length > 0) {
+      checks.push(
+        check(
+          "duplicate-meta-descriptions",
+          "Duplicate meta descriptions",
+          "Technical",
+          "warning",
+          `${siteWide.duplicateMetaDescriptions.length} meta description(s) are duplicated across crawled pages.`
+        )
+      );
+    } else {
+      checks.push(
+        check(
+          "duplicate-meta-descriptions-ok",
+          "Duplicate meta descriptions",
+          "Technical",
+          "passed",
+          "No duplicate meta descriptions found across crawled pages."
+        )
+      );
+    }
+
+    if (siteWide.redirectChains.length > 0) {
+      checks.push(
+        check(
+          "redirect-chains",
+          "Redirect chains",
+          "Technical",
+          "warning",
+          `${siteWide.redirectChains.length} internal URL(s) redirect through 2+ hops before resolving.`
+        )
+      );
+    } else {
+      checks.push(
+        check("redirect-chains-ok", "Redirect chains", "Technical", "passed", "No multi-hop redirect chains found among crawled pages.")
+      );
+    }
+
+    if (siteWide.brokenPages.length > 0) {
+      checks.push(
+        check(
+          "site-wide-broken-pages",
+          "Broken pages (site-wide crawl)",
+          "Technical",
+          "critical",
+          `${siteWide.brokenPages.length} of ${siteWide.pagesCrawled} crawled pages returned an error.`
+        )
+      );
+    }
   }
 
   // --- Thin content ---------------------------------------------------------------------

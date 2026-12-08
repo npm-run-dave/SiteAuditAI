@@ -3,6 +3,7 @@ import { safeFetchHtml, FetchError } from "@/lib/seo/fetcher";
 import { parseHtml } from "@/lib/seo/parser";
 import { checkRobotsTxt, checkSitemap } from "@/lib/seo/checks/site-files";
 import { findBrokenInternalLinks } from "@/lib/seo/checks/broken-links";
+import { crawlSite } from "@/lib/seo/crawl";
 import { buildSeoChecks } from "@/lib/seo/scoring";
 
 export class AuditFetchError extends Error {
@@ -18,7 +19,9 @@ export class AuditFetchError extends Error {
  * parses it, probes robots.txt/sitemap.xml, samples internal links for
  * breakage, then scores everything. No field in the return value is invented.
  */
-export async function runSeoAudit(targetUrl) {
+export async function runSeoAudit(targetUrl, options = {}) {
+  const maxCrawlPages = options.maxCrawlPages ?? 1;
+
   let fetchResult;
   try {
     fetchResult = await safeFetchHtml(targetUrl);
@@ -39,8 +42,15 @@ export async function runSeoAudit(targetUrl) {
   const robotsTxt = await checkRobotsTxt(fetchResult.finalUrl);
   const sitemap = await checkSitemap(fetchResult.finalUrl, robotsTxt.sitemapUrls);
   const brokenLinks = await findBrokenInternalLinks(seo.links.internal);
+  const siteWide = await crawlSite({
+    seedUrl: fetchResult.finalUrl,
+    seedSeo: seo,
+    sitemapUrls: sitemap.urls,
+    internalLinks: seo.links.internal,
+    maxPages: maxCrawlPages,
+  });
 
-  const scored = buildSeoChecks({ seo, robotsTxt, sitemap, brokenLinks, isHttps });
+  const scored = buildSeoChecks({ seo, robotsTxt, sitemap, brokenLinks, siteWide, isHttps });
 
   return {
     finalUrl: fetchResult.finalUrl,
@@ -50,6 +60,7 @@ export async function runSeoAudit(targetUrl) {
     robotsTxt,
     sitemap,
     brokenLinks,
+    siteWide,
     technicalScore: scored.score,
     checks: scored.checks,
     critical: scored.critical,

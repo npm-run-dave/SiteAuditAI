@@ -11,6 +11,7 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { IssueList } from "@/components/audit/IssueList";
 import { MetricCard } from "@/components/audit/MetricCard";
 import { AiRecommendations } from "@/components/audit/AiRecommendations";
+import { SiteWideIssues } from "@/components/audit/SiteWideIssues";
 import { DownloadPdfButton } from "@/components/audit/DownloadPdfButton";
 import { RunAuditButton } from "@/components/dashboard/RunAuditButton";
 
@@ -169,6 +170,35 @@ export default async function AuditReportPage({ params }) {
             <IssueList type="critical" items={issues.critical} />
             <IssueList type="warning" items={issues.warnings} />
             <IssueList type="passed" items={issues.passed} />
+          </CardContent>
+        </Card>
+
+        <Card className="p-6">
+          <CardHeader className="p-0 pb-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <CardTitle className="text-base">Site-wide crawl</CardTitle>
+              {issues.siteWide && <Badge tone="neutral">{issues.siteWide.pagesCrawled} pages crawled</Badge>}
+            </div>
+          </CardHeader>
+          <CardContent className="p-0">
+            {account.plan.maxCrawlPages > 1 ? (
+              issues.siteWide ? (
+                <SiteWideIssues siteWide={issues.siteWide} />
+              ) : (
+                <p className="text-sm text-foreground-muted">Site-wide crawl data is not available for this audit.</p>
+              )
+            ) : (
+              <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border py-8 text-center">
+                <FileWarning className="size-6 text-foreground-muted" />
+                <p className="text-sm text-foreground-muted">
+                  Upgrade to Pro to crawl up to 10 pages for duplicate titles, duplicate meta descriptions, and
+                  redirect chains.
+                </p>
+                <Button href="/billing" size="sm">
+                  Upgrade plan
+                </Button>
+              </div>
+            )}
           </CardContent>
         </Card>
 

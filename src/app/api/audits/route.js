@@ -119,7 +119,7 @@ export async function POST(request) {
 
   try {
     const [seoResult, pagespeedResult] = await Promise.all([
-      runSeoAudit(website.url),
+      runSeoAudit(website.url, { maxCrawlPages: plan.maxCrawlPages }),
       runPageSpeedForDevices(website.url, devices),
     ]);
 
@@ -164,6 +164,7 @@ export async function POST(request) {
           robotsTxt: seoResult.robotsTxt,
           sitemap: seoResult.sitemap,
           brokenLinks: seoResult.brokenLinks,
+          siteWide: seoResult.siteWide,
         },
       },
     ];
